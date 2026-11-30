@@ -19,7 +19,7 @@ for xax, xdat, xlab in zip(xaxn, (sepal_lenghts, petal_lengths), ("Sepal", "Peta
         axs[yax+xax].set_xlabel(f"{xlab} lengths")
         axs[yax+xax].set_ylabel(f"{ylab} widths")
 
-Fig.savefig("multivariate-methods/thomas/day-1/iris_scatter.pdf", bbox_inches="tight")
+Fig.savefig("multivariate-methods/thomas/k-means/iris_scatter.pdf", bbox_inches="tight")
 
 fig = corner(
     data,
@@ -29,7 +29,7 @@ fig = corner(
     plot_contours=False
 )
 
-fig.savefig("multivariate-methods/thomas/day-1/iris_corner.pdf", bbox_inches="tight")
+fig.savefig("multivariate-methods/thomas/k-means/iris_corner.pdf", bbox_inches="tight")
 
 for m in range(len(data.T)):
     data.T[m] = (data.T[m] - np.mean(data.T[m])) / np.var(data.T[m])
@@ -84,7 +84,7 @@ for cluster, col in zip(partition, cols):
             axs[yax+xax].set_xlabel(f"{xlab} lengths")
             axs[yax+xax].set_ylabel(f"{ylab} widths")
 
-Fig.savefig("multivariate-methods/thomas/day-1/iris_scatter_clustered.pdf", bbox_inches="tight")
+Fig.savefig("multivariate-methods/thomas/k-means/iris_scatter_clustered.pdf", bbox_inches="tight")
 
 fig = corner(
     partition[0],
@@ -107,4 +107,4 @@ for cluster, col in zip(partition[1:], cols[1:]):
         fig=fig
     )
 
-fig.savefig("multivariate-methods/thomas/day-1/iris_corner_clustered.pdf", bbox_inches="tight")
+fig.savefig("multivariate-methods/thomas/k-means/iris_corner_clustered.pdf", bbox_inches="tight")
