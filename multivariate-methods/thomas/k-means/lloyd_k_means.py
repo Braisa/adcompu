@@ -61,9 +61,7 @@ cluster_centers = np.random.randn(cluster_number, data.shape[-1])
 
 for iteration in range(max_iterations):
     partition = cluster_assignation(data, cluster_centers)
-    centroids = []
-    for cluster in partition:
-        centroids.append(np.mean(cluster.T, axis=1))
+    centroids = [np.mean(cluster.T, axis=1) for cluster in partition]
     if not np.allclose(centroids, cluster_centers):
         cluster_centers = centroids
     else:
