@@ -1,13 +1,14 @@
 import numpy as np
 from matplotlib.pyplot import subplots, subplot_mosaic
 from cmasher import get_sub_cmap
+from corner import corner
 
 data = np.genfromtxt("multivariate-methods/thomas/datasets/iris_corrected.dat",
                      delimiter=",", dtype=None, usecols=(0,1,2,3))
 
 sepal_lenghts, sepal_widths, petal_lengths, petal_widths = data.T
 
-fig, axs = subplot_mosaic([["swsl", "pwpl"], ["pwsl", "swpl"]], figsize=(10, 10))
+Fig, axs = subplot_mosaic([["swsl", "pwpl"], ["pwsl", "swpl"]], figsize=(10, 10))
 
 xaxn, yaxn = ("sl", "pl"), ("sw", "pw")
 for xax, xdat, xlab in zip(xaxn, (sepal_lenghts, petal_lengths), ("Sepal", "Petal")):
@@ -18,7 +19,17 @@ for xax, xdat, xlab in zip(xaxn, (sepal_lenghts, petal_lengths), ("Sepal", "Peta
         axs[yax+xax].set_xlabel(f"{xlab} lengths")
         axs[yax+xax].set_ylabel(f"{ylab} widths")
 
-fig.savefig("multivariate-methods/thomas/day-1/iris_scatter.pdf", bbox_inches="tight")
+Fig.savefig("multivariate-methods/thomas/day-1/iris_scatter.pdf", bbox_inches="tight")
+
+fig = corner(
+    data,
+    labels=[
+        "Sepal length", "Sepal width", "Petal length", "Petal width"
+    ],
+    plot_contours=False
+)
+
+fig.savefig("multivariate-methods/thomas/day-1/iris_corner.pdf", bbox_inches="tight")
 
 for m in range(len(data.T)):
     data.T[m] = (data.T[m] - np.mean(data.T[m])) / np.var(data.T[m])
@@ -58,7 +69,7 @@ for iteration in range(max_iterations):
     else:
         break
 
-fig, axs = subplot_mosaic([["swsl", "pwpl"], ["pwsl", "swpl"]], figsize=(10, 10))
+Fig, axs = subplot_mosaic([["swsl", "pwpl"], ["pwsl", "swpl"]], figsize=(10, 10))
 
 cols = get_sub_cmap("plasma", .2, .8, N=len(partition)).colors
 for cluster, col in zip(partition, cols):
@@ -73,4 +84,27 @@ for cluster, col in zip(partition, cols):
             axs[yax+xax].set_xlabel(f"{xlab} lengths")
             axs[yax+xax].set_ylabel(f"{ylab} widths")
 
-fig.savefig("multivariate-methods/thomas/day-1/iris_scatter_clustered.pdf", bbox_inches="tight")
+Fig.savefig("multivariate-methods/thomas/day-1/iris_scatter_clustered.pdf", bbox_inches="tight")
+
+fig = corner(
+    partition[0],
+    labels=[
+            "Sepal length", "Sepal width", "Petal length", "Petal width"
+    ],
+    plot_contours=False,
+    color=cols[0],
+    weights=np.ones(len(partition[0]))/len(partition[0])
+)
+for cluster, col in zip(partition[1:], cols[1:]):
+    corner(
+        cluster,
+        labels=[
+                "Sepal length", "Sepal width", "Petal length", "Petal width"
+        ],
+        plot_contours=False,
+        color=col,
+        weights=np.ones(len(cluster))/len(cluster),
+        fig=fig
+    )
+
+fig.savefig("multivariate-methods/thomas/day-1/iris_corner_clustered.pdf", bbox_inches="tight")
