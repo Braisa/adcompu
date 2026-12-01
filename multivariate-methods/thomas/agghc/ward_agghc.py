@@ -33,7 +33,22 @@ def centroid_linkage(partition):
     linkages = np.linalg.norm(centroids[:, np.newaxis] - centroids[np.newaxis, :], axis=2)
     return linkages
 
-def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward_linkage):
+def unweighted_average_linkage(partition):
+    """
+    For a partition with N total points, returns a NxN matrix where the i,j element corresponds to the
+    unweighted average linkage distance between groups i and j.
+    Unweighted average linkage distance is defined as: 1 / (n_i * n_j) * sum_(a,b) dist(a, b)
+    """
+    P = np.array(*partition)
+    numbers = np.array([len(group) for group in partition])
+    distance_sums = np.sum(np.triu(np.linalg.norm(
+        P[np.newaxis, :, np.newaxis] - P[np.newaxis, np.newaxis, :], axis=-1
+    )), axis=0)
+    factor = 1 / (numbers[:, np.newaxis] * numbers[np.newaxis, :])
+    linkages = distance_sums * factor
+    return linkages
+
+def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward_linkage, grouping=True):
     """
     Performs an iteration of Ward's agglomerative hierarchical clustering on a given partition.
     
@@ -47,6 +62,8 @@ def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward
     linkage_matrix : Linkage matrix before agglomeration has been performed.
     true_indexes : Contains the actual indexes of each group, unaffected by removal of the previous groups.
     linkage_function (optional) : Function that calculates linkage from a partition. Defaults to Ward linkage.
+    grouping (optional) : If True, new groups are formed by joining the previous two. If False, new groups
+                        are formed by replacing the previous two with a single new value. Defaults to True.
 
     Output
     ---
@@ -58,7 +75,12 @@ def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward
     linkages = linkage_function(partition)
     linkages[np.where(linkages == 0.)] = np.inf
     closest_linkage = np.unravel_index(np.argmin(linkages, axis=None), linkages.shape)
-    new_group = np.array(list(partition[closest_linkage[0]]) + list(partition[closest_linkage[1]]))
+
+    if grouping:
+        new_group = np.array(list(partition[closest_linkage[0]]) + list(partition[closest_linkage[1]]))
+    else:
+        new_group = [.5 * (partition[closest_linkage[0]][0] + partition[closest_linkage[0]][0])]
+
     new_partition = partition.copy()
     new_partition.pop(closest_linkage[0])
     new_partition.pop(closest_linkage[1] - 1)
@@ -79,9 +101,9 @@ def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward
 
     return new_partition, new_linkage_matrix, new_true_indexes
 
-fig, axs = subplot_mosaic([["ward", "centroid"]], figsize=(40, 6))
-linkage_funcs = (ward_linkage, centroid_linkage)
-titles = ("Ward linkage", "Centroid linkage")
+fig, axs = subplot_mosaic([["ward", "uwa"]], figsize=(40, 6))
+linkage_funcs = (ward_linkage, unweighted_average_linkage)
+titles = ("Ward linkage", "Unweighted average linkage")
 
 for linkage_func, axn, title in zip(linkage_funcs, axs, titles):
 
