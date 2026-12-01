@@ -22,7 +22,7 @@ def ward_linkage(partition):
     linkages = centroid_distances * ward_factor
     return linkages
 
-def agglomeration(partition, linkage_matrix, linkage_function=ward_linkage):
+def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward_linkage):
     """
     Performs an iteration of Ward's agglomerative hierarchical clustering on a given partition.
     
@@ -34,12 +34,14 @@ def agglomeration(partition, linkage_matrix, linkage_function=ward_linkage):
     ---
     partition: Partition of data on which to perform Ward's algorithm.
     linkage_matrix : Linkage matrix before agglomeration has been performed.
+    true_indexes : Contains the actual indexes of each group, unaffected by removal of the previous groups.
     linkage_function (optional) : Function that calculates linkage from a partition. Defaults to Ward linkage.
 
     Output
     ---
     new_partition : Partition of data after Ward's algorithm has been performed.
     new_linkage_matrix : Linkage matrix after agglomeration has been performed.
+    new_true_indexes : True indexes after agglomeration.
     """
 
     linkages = linkage_function(partition)
@@ -51,27 +53,33 @@ def agglomeration(partition, linkage_matrix, linkage_function=ward_linkage):
     new_partition.pop(closest_linkage[1] - 1)
     new_partition.append(new_group)
 
+    new_true_indexes = true_indexes.copy()
+    new_true_indexes.append(true_indexes[-1] + 1)
+    new_true_indexes.pop(closest_linkage[0])
+    new_true_indexes.pop(closest_linkage[1] - 1)
+
     new_linkage_row = [
-        closest_linkage[0],
-        closest_linkage[1],
+        true_indexes[closest_linkage[0]],
+        true_indexes[closest_linkage[1]],
         linkages[closest_linkage],
         len(new_group)
     ]
     new_linkage_matrix = np.vstack((linkage_matrix, new_linkage_row))
 
-    return new_partition, new_linkage_matrix
+    return new_partition, new_linkage_matrix, new_true_indexes
 
 partition = np.split(data, len(data))
 linkage_matrix = np.zeros(4)
+true_indexes = list(range(len(partition)))
 
 max_iterations = 100_000
 for iteration in range(max_iterations):
-    partition, linkage_matrix = agglomeration(partition, linkage_matrix)
+    partition, linkage_matrix, true_indexes = agglomeration(partition, linkage_matrix, true_indexes)
     if len(partition) == 1:
         break
 linkage_matrix = linkage_matrix[1:]
 
-fig, ax = subplots()
+fig, ax = subplots(figsize=(15, 5))
 
 dendrogram(linkage_matrix, ax=ax)
 
