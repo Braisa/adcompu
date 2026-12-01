@@ -39,7 +39,7 @@ def unweighted_average_linkage(partition):
     unweighted average linkage distance between groups i and j.
     Unweighted average linkage distance is defined as: 1 / (n_i * n_j) * sum_(a,b) dist(a, b)
     """
-    P = np.array(*partition)
+    P = np.array(partition)
     numbers = np.array([len(group) for group in partition])
     distance_sums = np.sum(np.triu(np.linalg.norm(
         P[np.newaxis, :, np.newaxis] - P[np.newaxis, np.newaxis, :], axis=-1
@@ -101,9 +101,9 @@ def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward
 
     return new_partition, new_linkage_matrix, new_true_indexes
 
-fig, axs = subplot_mosaic([["ward", "uwa"]], figsize=(40, 6))
-linkage_funcs = (ward_linkage, unweighted_average_linkage)
-titles = ("Ward linkage", "Unweighted average linkage")
+fig, axs = subplot_mosaic([["ward", "centroid"]], figsize=(60, 6))
+linkage_funcs = (ward_linkage, centroid_linkage)
+titles = ("Ward linkage", "Centroid linkage")
 
 for linkage_func, axn, title in zip(linkage_funcs, axs, titles):
 
@@ -113,7 +113,7 @@ for linkage_func, axn, title in zip(linkage_funcs, axs, titles):
 
     max_iterations = 100_000
     for iteration in range(max_iterations):
-        partition, linkage_matrix, true_indexes = agglomeration(partition, linkage_matrix, true_indexes)
+        partition, linkage_matrix, true_indexes = agglomeration(partition, linkage_matrix, true_indexes, linkage_function=linkage_func)
         if len(partition) == 1:
             break
     linkage_matrix = linkage_matrix[1:]
