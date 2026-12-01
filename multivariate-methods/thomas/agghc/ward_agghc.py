@@ -1,5 +1,5 @@
 import numpy as np
-from matplotlib.pyplot import subplots
+from matplotlib.pyplot import subplot_mosaic
 from scipy.cluster.hierarchy import dendrogram
 
 data = np.genfromtxt("multivariate-methods/thomas/datasets/iris_corrected.dat",
@@ -14,12 +14,23 @@ def ward_linkage(partition):
     """
     For a partition with N total points, returns a NxN matrix where the i,j element corresponds to the
     Ward linkage distance between groups i and j.
+    Ward linkage distance is defined as: n_i * n_j / (n_i + n_j) * norm(centroid_i - centroid_j)
     """
     centroids = np.array([np.mean(group.T, axis=1) for group in partition])
     numbers = np.array([len(group) for group in partition])
     centroid_distances = np.linalg.norm(centroids[:, np.newaxis] - centroids[np.newaxis, :], axis=2)
     ward_factor = (numbers[:, np.newaxis] * numbers[np.newaxis, :]) / (numbers[:, np.newaxis] + numbers[np.newaxis, :])
     linkages = centroid_distances * ward_factor
+    return linkages
+
+def centroid_linkage(partition):
+    """
+    For a partition with N total points, returns a NxN matrix where the i,j element corresponds to the
+    centroid linkage distance between groups i and j.
+    Centroid linkage distance is defined as: norm(centroid_i - centroid_j)
+    """
+    centroids = np.array([np.mean(group.T, axis=1) for group in partition])
+    linkages = np.linalg.norm(centroids[:, np.newaxis] - centroids[np.newaxis, :], axis=2)
     return linkages
 
 def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward_linkage):
@@ -68,19 +79,24 @@ def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward
 
     return new_partition, new_linkage_matrix, new_true_indexes
 
-partition = np.split(data, len(data))
-linkage_matrix = np.zeros(4)
-true_indexes = list(range(len(partition)))
+fig, axs = subplot_mosaic([["ward", "centroid"]], figsize=(40, 6))
+linkage_funcs = (ward_linkage, centroid_linkage)
+titles = ("Ward linkage", "Centroid linkage")
 
-max_iterations = 100_000
-for iteration in range(max_iterations):
-    partition, linkage_matrix, true_indexes = agglomeration(partition, linkage_matrix, true_indexes)
-    if len(partition) == 1:
-        break
-linkage_matrix = linkage_matrix[1:]
+for linkage_func, axn, title in zip(linkage_funcs, axs, titles):
 
-fig, ax = subplots(figsize=(15, 5))
+    partition = np.split(data, len(data))
+    linkage_matrix = np.zeros(4)
+    true_indexes = list(range(len(partition)))
 
-dendrogram(linkage_matrix, ax=ax)
+    max_iterations = 100_000
+    for iteration in range(max_iterations):
+        partition, linkage_matrix, true_indexes = agglomeration(partition, linkage_matrix, true_indexes)
+        if len(partition) == 1:
+            break
+    linkage_matrix = linkage_matrix[1:]
 
-fig.savefig("multivariate-methods/thomas/agghc/iris_dendrogram.pdf", bbox_inches="tight")
+    dendrogram(linkage_matrix, ax=axs[axn])
+    axs[axn].set_title(title)
+
+fig.savefig("multivariate-methods/thomas/agghc/iris_dendrogram_comparison.pdf", bbox_inches="tight")
