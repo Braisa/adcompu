@@ -101,7 +101,7 @@ def agglomeration(partition, linkage_matrix, true_indexes, linkage_function=ward
 
     return new_partition, new_linkage_matrix, new_true_indexes
 
-fig, axs = subplot_mosaic([["ward", "centroid"]], figsize=(60, 6))
+fig, axs = subplot_mosaic([["ward", "centroid"]], figsize=(40, 6))
 linkage_funcs = (ward_linkage, centroid_linkage)
 titles = ("Ward linkage", "Centroid linkage")
 
