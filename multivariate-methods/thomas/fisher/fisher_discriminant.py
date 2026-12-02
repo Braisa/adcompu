@@ -40,7 +40,7 @@ def fisher(dataset_A, dataset_B, projection_vector=None):
     discriminants_B = fisher_discriminant(dataset_B, projection_vector)
     return discriminants_A, discriminants_B, projection_vector
 
-def get_confusion_matrix(positive_discriminants, negative_discriminants, threshold):
+def get_confusion_matrix(positive_discriminants, negative_discriminants, threshold, normalize=True):
     """
     Calculates the confusion matrix for two sets of discriminants with a given threshold.
     """
@@ -48,6 +48,12 @@ def get_confusion_matrix(positive_discriminants, negative_discriminants, thresho
         [[np.sum(negative_discriminants < threshold), np.sum(positive_discriminants < threshold)],
          [np.sum(negative_discriminants > threshold), np.sum(positive_discriminants > threshold)]]
     )
+    if normalize:
+        confusion_matrix = confusion_matrix.astype(float)
+        confusion_matrix /= np.array(
+            [[len(negative_discriminants), len(positive_discriminants)],
+             [len(negative_discriminants), len(positive_discriminants)]],
+        )
     return confusion_matrix
     
 discriminants_train_A, discriminants_train_B, projection_vector = fisher(train_A, train_B)
@@ -81,7 +87,7 @@ for axt, axb, threshold in zip(axs[0], axs[1], thresholds):
     axt.matshow(confusion_matrix, cmap=get_sub_cmap("plasma", .2, .8))
     for s in range(2):
         for r in range(2):
-            axt.text(s, r, str(confusion_matrix[r, s]), va="center", ha="center")
+            axt.text(s, r, f"{100*confusion_matrix[r, s]}%", va="center", ha="center")
 
     axt.set_title(f"Threshold = {threshold}")
 
