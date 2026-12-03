@@ -89,6 +89,12 @@ for axt, axb, threshold in zip(axs[0], axs[1], thresholds):
         for r in range(2):
             axt.text(s, r, f"{100*confusion_matrix[r, s]}%", va="center", ha="center")
 
+    axt.set_xticks([0, 1])
+    axt.set_xticklabels(["Positive label", "Negative label"])
+    axt.set_yticks([0, 1])
+    axt.set_yticklabels(["Positive class", "Negative class"])
+    axt.tick_params("y", rotation=90, rotation_mode="ytick")
+
     axt.set_title(f"Threshold = {threshold}")
 
     axb.hist(discriminants_test_A, density=True, color="tab:orange", alpha=.4, label="Class A")

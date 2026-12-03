@@ -59,6 +59,12 @@ for axt, axb, flower_set in zip(axs[0], axs[1], flower_sets):
         for r in range(2):
             axt.text(s, r, f"{100*confusion_matrix[r, s]}%", va="center", ha="center")
 
+    axt.set_xticks([0, 1])
+    axt.set_xticklabels(["Positive label", "Negative label"])
+    axt.set_yticks([0, 1])
+    axt.set_yticklabels(["Positive class", "Negative class"])
+    axt.tick_params("y", rotation=90, rotation_mode="ytick")
+    
     axt.set_title(f"{negative_flower["name"]} / {positive_flower["name"]}")
 
     axb.hist(positive_discriminants, density=True, color=positive_flower["color"], alpha=.4, label=positive_flower["name"])
